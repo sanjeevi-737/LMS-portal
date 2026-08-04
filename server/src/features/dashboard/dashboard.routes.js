@@ -1,6 +1,6 @@
 ﻿import { Router } from 'express';
 import { authenticate } from '../../middleware/authenticate.js';
-import { authorize } from '../../middleware/authorize.js';
+import { authorize, authorizeInstructor } from '../../middleware/authorize.js';
 import * as dashboardController from './dashboard.controller.js';
 
 const router = Router();
@@ -14,7 +14,7 @@ router.get(
 router.get(
   '/instructor/dashboard',
   authenticate,
-  authorize('instructor', 'admin'),
+  authorizeInstructor,
   dashboardController.instructorDashboard
 );
 

@@ -15,13 +15,18 @@ import User from '../src/models/user.model.js';
 let mongoServer;
 
 const register = async (overrides = {}) => {
-  const { user, tokens } = await authService.register({
+  const { approved, ...payload } = {
     name: 'Test User',
     email: 'user@example.com',
     password: 'Password123',
     role: 'student',
     ...overrides,
-  });
+  };
+  const { user, tokens } = await authService.register(payload);
+  if (user.role === 'instructor' && approved !== false) {
+    await User.findByIdAndUpdate(user.id, { isInstructorApproved: true });
+    user.isInstructorApproved = true;
+  }
   return { user, token: tokens.accessToken };
 };
 
@@ -251,7 +256,7 @@ describe('Admin - user management', () => {
   });
 
   it('surfaces pending instructor applications', async () => {
-    await register({ role: 'instructor', email: 'pending@example.com' });
+    await register({ role: 'instructor', email: 'pending@example.com', approved: false });
 
     const res = await request(app)
       .get('/api/admin/users?role=instructor&isInstructorApproved=false')

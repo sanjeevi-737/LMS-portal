@@ -22,8 +22,8 @@ export const registerValidation = [
     .withMessage('Password must contain at least one letter and one number'),
   body('role')
     .optional()
-    .isIn(['student', 'instructor'])
-    .withMessage('Role must be student or instructor'),
+    .isIn(['student'])
+    .withMessage('Accounts start as students. Instructor access is granted after admin approval'),
 ];
 
 export const loginValidation = [

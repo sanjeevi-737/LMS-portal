@@ -87,6 +87,14 @@ describe('POST /api/auth/register', () => {
       .send({ ...validUser, password: 'onlyletters' });
     expect(res.status).toBe(400);
   });
+
+  it('rejects self-service instructor registration', async () => {
+    const res = await request(app)
+      .post('/api/auth/register')
+      .send({ ...validUser, role: 'instructor' });
+    expect(res.status).toBe(400);
+    expect(await User.countDocuments({ role: 'instructor' })).toBe(0);
+  });
 });
 
 describe('POST /api/auth/login', () => {

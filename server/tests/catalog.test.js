@@ -15,13 +15,18 @@ import User from '../src/models/user.model.js';
 let mongoServer;
 
 const register = async (overrides = {}) => {
-  const { user, tokens } = await authService.register({
+  const { approved, ...payload } = {
     name: 'Test User',
     email: 'user@example.com',
     password: 'Password123',
     role: 'student',
     ...overrides,
-  });
+  };
+  const { user, tokens } = await authService.register(payload);
+  if (user.role === 'instructor' && approved !== false) {
+    await User.findByIdAndUpdate(user.id, { isInstructorApproved: true });
+    user.isInstructorApproved = true;
+  }
   return { user, token: tokens.accessToken };
 };
 
@@ -143,6 +148,21 @@ describe('Course management', () => {
       .set(bearer(student.token))
       .send({ title: 'My Course', category: category.id });
     expect(res.status).toBe(403);
+  });
+
+  it('blocks instructors who have not been approved yet', async () => {
+    const pending = await register({ role: 'instructor', email: 'pending@example.com', approved: false });
+
+    const create = await request(app)
+      .post('/api/instructor/courses')
+      .set(bearer(pending.token))
+      .send({ title: 'Not Yet', category: category.id });
+    expect(create.status).toBe(403);
+
+    const dashboard = await request(app)
+      .get('/api/instructor/dashboard')
+      .set(bearer(pending.token));
+    expect(dashboard.status).toBe(403);
   });
 
   it('creates a draft course as an instructor', async () => {

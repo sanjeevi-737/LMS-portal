@@ -35,6 +35,7 @@ export const authenticate = asyncHandler(async (req, res, next) => {
     email: user.email,
     isVerified: user.isVerified,
     isActive: user.isActive,
+    isInstructorApproved: user.isInstructorApproved,
   };
 
   next();

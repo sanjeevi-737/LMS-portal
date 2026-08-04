@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { authenticate } from '../../middleware/authenticate.js';
-import { authorize } from '../../middleware/authorize.js';
+import { authorizeInstructor } from '../../middleware/authorize.js';
 import { validate } from '../../middleware/validate.js';
 import * as courseController from './course.controller.js';
 import {
@@ -18,7 +18,7 @@ publicRouter.get('/', courseController.listCourses);
 publicRouter.get('/learn/:slug', authenticate, courseController.getLearnCourse);
 publicRouter.get('/:slug', courseController.getCourseBySlug);
 
-instructorRouter.use(authenticate, authorize('instructor', 'admin'));
+instructorRouter.use(authenticate, authorizeInstructor);
 
 instructorRouter.get('/', courseController.getMyCourses);
 instructorRouter.post('/', courseCreateValidation, validate, courseController.createCourse);

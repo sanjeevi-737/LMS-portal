@@ -26,13 +26,18 @@ let mongoServer;
 let sessionCounter = 0;
 
 const register = async (overrides = {}) => {
-  const { user, tokens } = await authService.register({
+  const { approved, ...payload } = {
     name: 'Test User',
     email: 'user@example.com',
     password: 'Password123',
     role: 'student',
     ...overrides,
-  });
+  };
+  const { user, tokens } = await authService.register(payload);
+  if (user.role === 'instructor' && approved !== false) {
+    await User.findByIdAndUpdate(user.id, { isInstructorApproved: true });
+    user.isInstructorApproved = true;
+  }
   return { user, token: tokens.accessToken };
 };
 
